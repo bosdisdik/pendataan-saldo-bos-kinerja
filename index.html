@@ -33,11 +33,9 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:bold;color:#4c1d95}
 <div class="card"><div class="stat">
 <div><b id="statKirim">-</b>Sekolah sudah kirim</div>
 <div><b>129</b>Sekolah penerima</div>
-<div><b id="statSaldo">-</b>Total saldo tertinggal</div>
 </div>
-<details><summary>Lihat rincian per kecamatan, jenjang, dan negeri/swasta</summary>
-<div id="rincian" style="margin-top:10px;overflow-x:auto">Memuat...</div>
-</details></div>
+<h3 style="margin:16px 0 8px;color:#4c1d95;font-size:16px">Data Sudah Kirim dan Belum Kirim per Kecamatan, Jenjang, Negeri/Swasta</h3>
+<div id="rincian" style="overflow-x:auto">Memuat...</div></div>
 <div class="card">
 <div class="note">Isi NPSN sekolah penerima BOS Kinerja 2026. Nama sekolah, kecamatan, jenjang, status, dan nominal BOS Kinerja terisi otomatis. Isi saldo BOS Kinerja yang <b>masih tertinggal per hari ini</b> (isi 0 bila sudah habis terealisasi).</div>
 <label>NPSN *</label>
@@ -97,13 +95,13 @@ async function muatStat(){
     const r=await fetch(URL_PENERIMA+'?mode=statistik'); const d=await r.json();
     const kirim={}; let total=0,jumlah=0;
     (d.kirim||[]).forEach(x=>{ if(DB.some(s=>s[0]===x.npsn)){kirim[x.npsn]=x.saldo;total+=x.saldo;jumlah++;} });
-    $('statKirim').textContent=jumlah+' / 129'; $('statSaldo').textContent=rp(total);
+    $('statKirim').textContent=jumlah+' / 129';
     const grup={};
     DB.forEach(s=>{ const k=s[1]+'|'+s[2]+'|'+s[4];
       grup[k]=grup[k]||{kec:s[1],jen:s[2],st:s[4],penerima:0,kirim:0,saldo:0};
       grup[k].penerima++;
       if(kirim[s[0]]!==undefined){grup[k].kirim++;grup[k].saldo+=kirim[s[0]];} });
-    let t='<table><tr><th>Kecamatan</th><th>Jenjang</th><th>Status</th><th>Penerima</th><th>Sudah Kirim</th><th>Belum Kirim</th><th>Total Saldo Tertinggal</th></tr>';
+    let t='<table><tr><th>Kecamatan</th><th>Jenjang</th><th>Status</th><th>Penerima</th><th>Sudah Kirim</th><th>Belum Kirim</th></tr>';
     Object.values(grup).sort((a,b)=>a.kec.localeCompare(b.kec)||a.jen.localeCompare(b.jen)||a.st.localeCompare(b.st))
       .forEach(g=>{ t+='<tr><td>'+g.kec+'</td><td>'+g.jen+'</td><td>'+g.st+'</td><td>'+g.penerima+'</td><td>'+g.kirim+'</td><td>'+(g.penerima-g.kirim)+'</td><td>'+rp(g.saldo)+'</td></tr>'; });
     t+='<tr><th colspan="3">TOTAL</th><th>129</th><th>'+jumlah+'</th><th>'+(129-jumlah)+'</th><th>'+rp(total)+'</th></tr></table>';
